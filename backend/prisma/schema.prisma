@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           BigInt   @id @default(autoincrement())
+  username     String   @unique @db.VarChar(64)
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  totalScore   BigInt   @default(0) @map("total_score")
+  scoresCount  Int      @default(0) @map("scores_count")
+  lastActivity DateTime? @map("last_activity") @db.DateTime(3)
+
+  scores       Score[]
+
+  @@map("users")
+}
+
+model Score {
+  id          BigInt    @id @default(autoincrement())
+  userId      BigInt    @map("user_id")
+  value       Int
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  processedAt DateTime? @map("processed_at") @db.DateTime(3)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([processedAt, id])
+  @@map("scores")
+}
+
